@@ -1,0 +1,4 @@
+# Dependências opcionais; versões a homologar antes de release.
+pysr
+dowhy
+pysindy
