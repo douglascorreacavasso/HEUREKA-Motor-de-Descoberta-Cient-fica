@@ -44,3 +44,9 @@ Consulte [registro R04](docs/RODADA-04.md) e os logs em docs/logs. A API antiga 
  
 ## Rodada 05 — interface local
 `python -m pip install numpy` e `python -m heureka.server`; abra a URL exibida (loopback). Opcional: `pip install -r requirements-science.txt` para os motores originais. Dados persistidos em heureka.sqlite (ou --db caminho). Consulte [R05](docs/RODADA-05.md). Não é um instalador homologado.
+ 
+## R06/R07 — benchmark e distribuição candidata
+- `python -m heureka.validation`: benchmark histórico, ruído, confundimento e estresse. [R06](docs/RODADA-06.md).
+- `python launcher.py`: aplicação local; `python launcher.py --self-test`: teste de distribuição.
+- `python launcher.py --backup snapshot.sqlite`: cópia SQLite verificada; `--restore-copy snapshot.sqlite recuperado.sqlite SHA256`: restauração em arquivo novo.
+- [R07](docs/RODADA-07.md) contém limites do empacotamento, instalação, recuperação e pendências. Nenhuma declaração de release final.

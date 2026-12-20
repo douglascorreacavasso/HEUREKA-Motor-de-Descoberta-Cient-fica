@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 def compare(observed, candidates):
@@ -29,13 +30,13 @@ def record(path, protocol, observed, candidates):
     payload["result"] = compare(payload["observed"],payload["candidates"])
     raw = json.dumps(payload,sort_keys=True,ensure_ascii=False,allow_nan=False)
     key = hashlib.sha256(raw.encode()).hexdigest()
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         db.execute("CREATE TABLE IF NOT EXISTS evidence (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
         db.execute("INSERT OR IGNORE INTO evidence VALUES (?,?)",(key,raw))
     return key
 
 def export(path,key):
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         row=db.execute("SELECT payload FROM evidence WHERE id=?",(key,)).fetchone()
     if row is None:
         raise KeyError(key)

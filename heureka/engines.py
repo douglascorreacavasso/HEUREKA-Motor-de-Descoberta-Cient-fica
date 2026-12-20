@@ -37,7 +37,10 @@ def prepare(task,data):
         t=vector(data['time'],'tempo',12); x=np.asarray(data['states'],float)
         if x.shape!=(len(t),2) or not np.isfinite(x).all() or np.any(np.diff(t)<=0):
             raise ValueError('Dois estados finitos e tempo estritamente crescente')
-        return {'time':t.tolist(),'states':x.tolist()}
+        window=data.get('smooth_window',1)
+        if type(window) is not int or (window!=1 and (window<5 or window>51 or window%2==0 or window>len(t)-len(t)*3//4)):
+            raise ValueError('Janela de suavização: 1 ou ímpar 5–51, menor que a partição de teste')
+        return {'time':t.tolist(),'states':x.tolist(),'smooth_window':window}
     if task=='causal':
         t,z,y=(vector(data[k],k,20) for k in ('t','z','y'))
         if len(t)!=len(z) or len(t)!=len(y): raise ValueError('Vetores pareados')
@@ -54,9 +57,24 @@ def rmse(y,p):
     return float(np.sqrt(np.mean((np.asarray(y)-np.asarray(p))**2)))
 
 
+def derivative(x,t,window):
+    if window==1:return np.gradient(x,t,axis=0,edge_order=2)
+    # Ajuste polinomial local quadrático centrado, apenas dentro de cada partição.
+    out=np.empty_like(x);half=window//2
+    for i in range(len(t)):
+        start=max(0,min(i-half,len(t)-window))
+        dt=t[start:start+window]-t[i]
+        scale=max(abs(dt))
+        u=dt/scale
+        a=np.column_stack([u**0,u,u*u])
+        out[i]=np.linalg.lstsq(a,x[start:start+window],rcond=None)[0][1]/scale
+    return out
+
+
 def dynamics_split(data):
     x,t=np.asarray(data['states']),np.asarray(data['time']);n=len(t)*3//4
-    return x[:n],t[:n],np.gradient(x[:n],t[:n],axis=0,edge_order=2),x[n:],np.gradient(x[n:],t[n:],axis=0,edge_order=2)
+    w=data.get('smooth_window',1)
+    return x[:n],t[:n],derivative(x[:n],t[:n],w),x[n:],derivative(x[n:],t[n:],w)
 
 
 def _native(task,d):
@@ -145,6 +163,7 @@ def execute(task,data,mode='auto',timeout=60):
         except EngineUnavailable as e:
             if mode=='native':raise
             reason=str(e);r=_fallback(task,d)
+    if task=='dynamics':r['smooth_window']=d['smooth_window']
     r.update(requested_mode=mode,fallback_reason=reason,elapsed_seconds=round(time.monotonic()-start,6))
     if mode=='fallback' or reason:r['version']=np.__version__
     json.dumps(r,allow_nan=False)

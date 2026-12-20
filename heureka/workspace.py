@@ -2,6 +2,7 @@
 import hashlib
 import json
 import sqlite3
+from contextlib import closing
 from datetime import datetime,timezone
 
 import numpy as np
@@ -26,23 +27,23 @@ def digest(value):
 class Workspace:
     def __init__(self,path):
         self.path=path
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             db.execute('CREATE TABLE IF NOT EXISTS investigation (id TEXT PRIMARY KEY, created TEXT, bench INTEGER, payload TEXT NOT NULL)')
     def list(self,limit=50):
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             return [{'id':i,'created':c,'bench':b,'payload':json.loads(p)} for i,c,b,p in db.execute('SELECT id,created,bench,payload FROM investigation ORDER BY rowid DESC LIMIT ?', (min(500,max(1,int(limit))),))]
     def get(self,key):
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             row=db.execute('SELECT payload FROM investigation WHERE id=?',(key,)).fetchone()
         if row is None: raise ValueError('Evidência não encontrada')
         return json.loads(row[0])
     def save(self,bench,payload):
         raw=canonical(payload);key=digest(payload)
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute('INSERT OR IGNORE INTO investigation VALUES (?,?,?,?)',(key,datetime.now(timezone.utc).isoformat(),bench,raw))
         return key
     def inventory(self):
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             return [{'id':i,'created':c,'bench':b,'status':json.loads(p)['status']} for i,c,b,p in db.execute('SELECT id,created,bench,payload FROM investigation ORDER BY rowid DESC LIMIT 500')]
     def run(self,bench,data,mode='fallback',note=''):
         if type(bench) is not int or bench not in SUPPORTED:raise ValueError('Bancada ainda não conectada ao backend')

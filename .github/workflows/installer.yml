@@ -1,0 +1,70 @@
+name: HEUREKA package candidate
+on:
+  push:
+    branches: [dev/heureka-alpha]
+    paths: ['heureka/**','launcher.py','installer/**','.github/workflows/installer.yml']
+  workflow_dispatch:
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy pyinstaller==6.22.3
+      - run: python installer/build.py
+      - name: Verify frozen executable
+        shell: pwsh
+        run: |
+          & dist/HEUREKA/HEUREKA.exe --self-test --db "$env:RUNNER_TEMP\heureka-frozen.sqlite"
+          if ($LASTEXITCODE -ne 0) { throw "Frozen self-test failed" }
+      - name: Compile Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc installer/HEUREKA.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+      - name: Test installation, reinstall and data preservation
+        shell: pwsh
+        run: |
+          $target = "$env:RUNNER_TEMP\HEUREKA-inst"
+          $db = "$env:LOCALAPPDATA\HEUREKA\heureka.sqlite"
+          $setup = (Resolve-Path dist/setup/HEUREKA_Setup.exe).Path
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          & dist/HEUREKA/HEUREKA.exe --verify-update $setup $hash
+          if ($LASTEXITCODE -ne 0) { throw "Candidate hash verification failed" }
+          $params = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$target")
+          $p = Start-Process $setup -ArgumentList $params -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Install failed" }
+          & "$target\HEUREKA.exe" --self-test
+          if ($LASTEXITCODE -ne 0) { throw "Installed self-test failed" }
+          if (!(Test-Path $db)) { throw "Missing database" }
+          $before = (Get-FileHash $db).Hash
+          $p = Start-Process $setup -ArgumentList $params -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Get-FileHash $db).Hash -ne $before) { throw "Reinstall/data preservation failed" }
+          $p = Start-Process "$target\unins000.exe" -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Get-FileHash $db).Hash -ne $before) { throw "Uninstall/data preservation failed" }
+          Get-FileHash $setup -Algorithm SHA256 | Format-List | Out-File dist/setup/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HEUREKA-Windows-candidate
+          path: dist/setup/
+  linux-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy pyinstaller==6.22.3
+      - run: python installer/build.py
+      - run: dist/HEUREKA/HEUREKA --self-test --db /tmp/heureka-frozen.sqlite
+      - run: tar -czf HEUREKA-linux-candidate.tar.gz -C dist HEUREKA
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HEUREKA-Linux-candidate
+          path: HEUREKA-linux-candidate.tar.gz
