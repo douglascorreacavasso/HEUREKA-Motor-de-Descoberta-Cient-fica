@@ -17,3 +17,6 @@ Nenhuma publicação definitiva de release. Validação externa/independente, co
  
 ## Resultado local da revisão
 40/40 testes aprovados (incluindo motores originais, sem skips), 24/24 operações GUI no Chromium, pacote Linux compilado e autoteste aprovado. Cópia SQLite por executável congelado com SHA-256 idêntico. Logs em docs/logs/R07-*.
+ 
+## Atualização — CI concluído
+Run 50649713659: Windows x64 e Linux aprovados. Windows: build, autoteste, compilação Inno, instalação, execução instalada, reinstalação + preservação do hash do banco, desinstalação + preservação do hash, artifact upload. O ZIP do Windows (17.018.676 bytes) foi baixado e o hash conferiu com digest do GitHub. EXE 17.520.551 bytes; SHA-256 3be22405061901d50843bdf6df6897350f18c656e47e3b74f54ef4ba4c11eebb. Testes Core Windows e Linux aprovados no run 50649713549; job science ainda rodando na consulta. Versão candidata offline, não homologação independente. Consulte release.json.
