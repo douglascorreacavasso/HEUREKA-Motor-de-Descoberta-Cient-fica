@@ -13,7 +13,7 @@ Autor: Douglas Corrêa Cavasso. Candidato em desenvolvimento, não homologado.
 - 23 testes core aprovados; 3 nativos separados (skip deliberado no core).
 - PySINDy 2.1.0: teste nativo aprovado; trajetória sintética de oscilador amortecido, RMSE derivada reservada ~5.49e-6.
 - DoWhy 0.14: teste nativo aprovado; verdade sintética 3, estimativa 3.0403132151. Nenhuma validação causal externa.
-- PySR 2.7.3: biblioteca Python instalada; execução inicializa Julia, aprovação ainda não verificada.
+- PySR 2.7.3: teste nativo aprovado; Julia 1.13.5, SymbolicRegression 2.7.2; equação x+x+x+2, RMSE 0 em 20 observações reservadas; primeira inicialização 141,6s.
 - Logs reais em docs/logs. Workflow core Windows/Linux e science Linux com testes estritos, resultado remoto desta revisão ainda pendente.
   
 ## Continuidade

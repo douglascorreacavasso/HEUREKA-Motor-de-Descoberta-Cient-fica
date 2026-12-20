@@ -41,3 +41,6 @@ Instalador Windows x64 EXE/MSI único, atualização e rollback, ícone único, 
 
 ## Rodada 04 — execução científica
 Consulte [registro R04](docs/RODADA-04.md) e os logs em docs/logs. A API antiga é preservada; use CLI com --task e --mode para os motores novos. O modo fallback é offline; o modo native não substitui a biblioteca especializada. O PySR pode inicializar Julia e baixar dependências quando expressamente selecionado.
+ 
+## Rodada 05 — interface local
+`python -m pip install numpy` e `python -m heureka.server`; abra a URL exibida (loopback). Opcional: `pip install -r requirements-science.txt` para os motores originais. Dados persistidos em heureka.sqlite (ou --db caminho). Consulte [R05](docs/RODADA-05.md). Não é um instalador homologado.
