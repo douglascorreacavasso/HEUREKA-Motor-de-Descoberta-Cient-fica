@@ -20,3 +20,5 @@ Nenhuma publicação definitiva de release. Validação externa/independente, co
  
 ## Atualização — CI concluído
 Run 50649713659: Windows x64 e Linux aprovados. Windows: build, autoteste, compilação Inno, instalação, execução instalada, reinstalação + preservação do hash do banco, desinstalação + preservação do hash, artifact upload. O ZIP do Windows (17.018.676 bytes) foi baixado e o hash conferiu com digest do GitHub. EXE 17.520.551 bytes; SHA-256 3be22405061901d50843bdf6df6897350f18c656e47e3b74f54ef4ba4c11eebb. Testes Core Windows e Linux aprovados no run 50649713549; job science ainda rodando na consulta. Versão candidata offline, não homologação independente. Consulte release.json.
+
+Confirmação final do run 50649713549: core Windows, core Ubuntu e science todos concluídos com sucesso. Os testes nativos foram executados na suíte science (HEUREKA_TEST_NATIVE=1). Nenhuma alteração posterior de código executável; commit documental apenas. A ciência externa e as demais limitações permanecem.
