@@ -38,3 +38,6 @@ Candidatos adicionais: SciPy, statsmodels, PyMC, Pint, DuckDB, MLflow, OpenAlex,
 ## Homologação
 Testes com verdade conhecida: recuperação de relações, confundimento, efeito nulo, ruído, dados ausentes, extrapolação, vazamento temporal, múltiplas comparações, reprodução por seeds e falhas de workers. Bolsa: walk-forward, custos e viés de sobrevivência; nenhuma promessa de retorno.
 Instalador Windows x64 EXE/MSI único, atualização e rollback, ícone único, modo aula opcional, index somente informativo e downloads liberados após CI nativa. Protocolo Universal/PTSA/OBase: conferir documentos oficiais antes de declarar conformidade. Não atribuir licença ao código autoral sem autorização.
+
+## Rodada 04 — execução científica
+Consulte [registro R04](docs/RODADA-04.md) e os logs em docs/logs. A API antiga é preservada; use CLI com --task e --mode para os motores novos. O modo fallback é offline; o modo native não substitui a biblioteca especializada. O PySR pode inicializar Julia e baixar dependências quando expressamente selecionado.

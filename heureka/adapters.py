@@ -7,7 +7,7 @@ def availability():
 def symbolic(x,y,iterations=20):
     if not 1<=iterations<=100: raise ValueError("Limite de iterações")
     from pysr import PySRRegressor
-    model=PySRRegressor(niterations=iterations,binary_operators=["+","-","*"],unary_operators=[],random_state=42,parallelism="serial",deterministic=True)
+    model=PySRRegressor(niterations=iterations,binary_operators=["+","-","*"],unary_operators=[],random_state=42,parallelism="serial",deterministic=True, verbosity=0, progress=False, temp_equation_file=True)
     model.fit(x,y)
     return model
 
