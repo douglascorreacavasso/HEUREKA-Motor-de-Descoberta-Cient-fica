@@ -9,16 +9,30 @@ def main():
     from heureka.workspace import Workspace
     p=argparse.ArgumentParser()
     p.add_argument('--self-test',action='store_true')
+    p.add_argument('--native-status',action='store_true')
+    p.add_argument('--native-self-test',action='store_true')
     p.add_argument('--db')
     p.add_argument('--no-browser',action='store_true')
     p.add_argument('--port',type=int,default=0)
     p.add_argument('--backup',metavar='NEW_SQLITE')
+    p.add_argument('--stage-update',nargs=3,metavar=('INSTALLER_EXE','SHA256','NEW_DIRECTORY'))
     p.add_argument('--verify-update',nargs=2,metavar=('INSTALLER_EXE','SHA256'))
     p.add_argument('--restore-copy',nargs=3,metavar=('SNAPSHOT','NEW_SQLITE','SHA256'))
     args=p.parse_args()
     default=Path(os.environ.get('LOCALAPPDATA',Path.home()/'.local'/'share'))/'HEUREKA'/'heureka.sqlite'
     db=Path(args.db) if args.db else default
     db.parent.mkdir(parents=True,exist_ok=True)
+    if args.native_status:
+        from heureka.native_runtime import bundled_info,probe
+        info=bundled_info()
+        if info is None:raise SystemExit('Runtime privado não instalado')
+        print(json.dumps({'manifest':info,'probe':probe()},ensure_ascii=False));return
+    if args.native_self_test:
+        from heureka.native_selftest import run
+        print(json.dumps(run(),ensure_ascii=False));return
+    if args.stage_update:
+        from heureka.updater import stage_update
+        print(json.dumps(stage_update(db,*args.stage_update),ensure_ascii=False));return
     if args.verify_update:
         from heureka.updater import verify_installer
         print(json.dumps(verify_installer(*args.verify_update),ensure_ascii=False));return

@@ -1,5 +1,5 @@
 #define AppName "HEUREKA"
-#define AppVersion "0.7.0-alpha.1"
+#define AppVersion "0.8.0-alpha.1"
 [Setup]
 AppId={{3E6F436B-764B-46DA-8071-37BD49D6EE27}
 AppName={#AppName}
@@ -11,7 +11,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\dist\setup
-OutputBaseFilename=HEUREKA_Setup
+OutputBaseFilename=Instalar_Windows
 SetupIconFile=..\heureka\ui\assets\icone.ico
 UninstallDisplayIcon={app}\HEUREKA.exe
 Compression=lzma2

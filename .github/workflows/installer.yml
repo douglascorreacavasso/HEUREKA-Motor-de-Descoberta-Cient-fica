@@ -4,15 +4,18 @@ on:
     branches: [dev/heureka-alpha]
     paths: ['heureka/**','launcher.py','installer/**','.github/workflows/installer.yml']
   workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
 jobs:
   windows-installer:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.12.10'
       - run: pip install numpy pyinstaller==6.22.3
       - run: python installer/build.py
       - name: Verify frozen executable
@@ -20,6 +23,8 @@ jobs:
         run: |
           & dist/HEUREKA/HEUREKA.exe --self-test --db "$env:RUNNER_TEMP\heureka-frozen.sqlite"
           if ($LASTEXITCODE -ne 0) { throw "Frozen self-test failed" }
+      - name: Build private scientific interpreter
+        run: python installer/science_runtime.py
       - name: Compile Inno Setup
         shell: pwsh
         run: |
@@ -27,26 +32,50 @@ jobs:
           if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress }
           & $iscc installer/HEUREKA.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
-      - name: Test installation, reinstall and data preservation
+      - name: Download previously validated V0.7 installer
+        uses: actions/download-artifact@v4
+        with:
+          name: HEUREKA-Windows-candidate
+          run-id: 50649713659
+          github-token: ${{ github.token }}
+          path: previous
+      - name: Test installation, upgrade and data preservation
         shell: pwsh
         run: |
           $target = "$env:RUNNER_TEMP\HEUREKA-inst"
           $db = "$env:LOCALAPPDATA\HEUREKA\heureka.sqlite"
-          $setup = (Resolve-Path dist/setup/HEUREKA_Setup.exe).Path
+          $setup = (Resolve-Path dist/setup/Instalar_Windows.exe).Path
           $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
           & dist/HEUREKA/HEUREKA.exe --verify-update $setup $hash
           if ($LASTEXITCODE -ne 0) { throw "Candidate hash verification failed" }
           $params = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$target")
+          $old = (Resolve-Path previous/HEUREKA_Setup.exe).Path
+          if ((Get-FileHash $old -Algorithm SHA256).Hash.ToLower() -ne '3be22405061901d50843bdf6df6897350f18c656e47e3b74f54ef4ba4c11eebb') { throw "Previous package hash mismatch" }
+          $p = Start-Process $old -ArgumentList $params -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Previous version install failed" }
+          & "$target\HEUREKA.exe" --self-test
+          if ($LASTEXITCODE -ne 0) { throw "Previous version self-test failed" }
+          $oldDb = (Get-FileHash $db).Hash
+          & dist/HEUREKA/HEUREKA.exe --stage-update $setup $hash "$env:RUNNER_TEMP\heureka-stage"
+          if ($LASTEXITCODE -ne 0) { throw "Update staging failed" }
           $p = Start-Process $setup -ArgumentList $params -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "Install failed" }
+          if ($p.ExitCode -ne 0 -or (Get-FileHash $db).Hash -ne $oldDb) { throw "Upgrade or database preservation failed" }
           & "$target\HEUREKA.exe" --self-test
           if ($LASTEXITCODE -ne 0) { throw "Installed self-test failed" }
           if (!(Test-Path $db)) { throw "Missing database" }
+          & "$target\HEUREKA.exe" --native-status | Tee-Object dist/setup/native-status.json
+          if ($LASTEXITCODE -ne 0) { throw "Installed private interpreter probe failed" }
+          & "$target\HEUREKA.exe" --native-self-test | Tee-Object dist/setup/native-science-test.json
+          if ($LASTEXITCODE -ne 0) { throw "Installed native science failed" }
           $before = (Get-FileHash $db).Hash
           $p = Start-Process $setup -ArgumentList $params -Wait -PassThru
           if ($p.ExitCode -ne 0 -or (Get-FileHash $db).Hash -ne $before) { throw "Reinstall/data preservation failed" }
           $p = Start-Process "$target\unins000.exe" -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru
           if ($p.ExitCode -ne 0 -or (Get-FileHash $db).Hash -ne $before) { throw "Uninstall/data preservation failed" }
+          $p = Start-Process $old -ArgumentList $params -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Get-FileHash $db).Hash -ne $before) { throw "Rollback installation/data preservation failed" }
+          & "$target\HEUREKA.exe" --self-test
+          if ($LASTEXITCODE -ne 0) { throw "Rollback self-test failed" }
           Get-FileHash $setup -Algorithm SHA256 | Format-List | Out-File dist/setup/SHA256.txt
       - uses: actions/upload-artifact@v4
         with:

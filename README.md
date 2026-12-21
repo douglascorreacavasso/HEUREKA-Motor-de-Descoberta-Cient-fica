@@ -50,3 +50,6 @@ Consulte [registro R04](docs/RODADA-04.md) e os logs em docs/logs. A API antiga 
 - `python launcher.py`: aplicação local; `python launcher.py --self-test`: teste de distribuição.
 - `python launcher.py --backup snapshot.sqlite`: cópia SQLite verificada; `--restore-copy snapshot.sqlite recuperado.sqlite SHA256`: restauração em arquivo novo.
 - [R07](docs/RODADA-07.md) contém limites do empacotamento, instalação, recuperação e pendências. Nenhuma declaração de release final.
+
+### R08 — candidata em validação
+O instalador aprovado permanece o V0.7 indicado em release.json. A R08 acrescenta runtime científico privado Windows e preparação de atualização com snapshot. Veja [R08](docs/RODADA-08.md).

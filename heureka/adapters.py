@@ -2,6 +2,10 @@
 import importlib.util
 
 def availability():
+    from .native_runtime import bundled_info
+    info=bundled_info()
+    if info:
+        return {name:bool(info['versions'].get(name)) for name in ('pysr','dowhy','pysindy')}
     return {name:importlib.util.find_spec(name) is not None for name in ("pysr","dowhy","pysindy")}
 
 def symbolic(x,y,iterations=20):

@@ -9,6 +9,7 @@ import numpy as np
 from .engines import execute, vector
 from .experiments import investigate
 from .adapters import availability
+from .native_runtime import bundled_info
 from .core import compare
 
 # IDs preserve order from original V0.2; only these operations are wired.
@@ -61,7 +62,7 @@ class Workspace:
         if b==0:
             entries=self.inventory()
             return {'total_registrado':len(entries),'recentes':entries[:10]}
-        if b==4:return execute('symbolic',d,mode,timeout=120)
+        if b==4:return execute('symbolic',d,mode,timeout=900 if mode!='fallback' else 120)
         if b==5:return execute('causal',d,mode,timeout=120)
         if b==6:return execute('dynamics',d,mode,timeout=120)
         if b==7:
@@ -105,7 +106,7 @@ class Workspace:
             for e in recent:
                 ds=e['payload']['dataset_sha256'];nodes.extend([{'id':ds,'type':'dataset'},{'id':e['id'],'type':'evidência'}]);edges.append({'from':ds,'to':e['id'],'type':'executado_com'})
             return {'nodes':list({n['id']:n for n in nodes}.values()),'edges':edges,'limitation':'Grafo de proveniência, não grafo causal descoberto.'}
-        if b==20:return {'installed':availability(),'limitation':'Presença de módulo não comprova execução; contratos com outros programas pendentes.'}
+        if b==20:return {'installed':availability(),'private_runtime':bundled_info(),'limitation':'Presença de módulo não comprova execução; contratos com outros programas pendentes.'}
         if b==21:
             rows=self.inventory()
             return {'checks':{'registros':len(rows),'falhas':sum(e['status']=='falha' for e in rows),'validacao_externa':False,'reproducao_independente':False},'limitation':'Auditoria automática mínima; não certifica método.'}

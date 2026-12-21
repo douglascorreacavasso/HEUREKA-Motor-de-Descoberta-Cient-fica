@@ -11,3 +11,8 @@ PySR, PySINDy e DoWhy testados diretamente; workers isolados, fallback explícit
 
 ## 0.3.0-alpha.1 — 17/12/2026
 Seis bancadas backend, alternativas NumPy e 14 testes de referência.
+
+## 0.8.0-alpha.1 — R08 (em validação)
+- Runtime científico privado Windows, com dependências fixadas e execução isolada.
+- Preparação de atualização com cópia verificada e snapshot SQLite; CI de migração e rollback V0.7↔V0.8.
+- Testes de protocolo, falha, timeout e preservação; sem homologação final até verificar CI.

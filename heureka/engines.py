@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 import numpy as np
-from . import adapters, fallbacks
+from . import adapters, fallbacks, native_runtime
 
 NATIVE={'symbolic':'pysr','dynamics':'pysindy','causal':'dowhy'}
 GRAPH='digraph { Z -> T; Z -> Y; T -> Y; }'
@@ -131,6 +131,9 @@ def _worker(task,d,path):
 
 
 def _isolated(task,d,timeout):
+    if native_runtime.bundled_info() is not None:
+        try:return native_runtime.invoke({'action':'execute','task':task,'data':d},timeout)
+        except native_runtime.RuntimeUnavailable as exc:raise EngineUnavailable(str(exc)) from exc
     with tempfile.TemporaryDirectory(prefix='heureka-') as directory:
         path=Path(directory)/'result.json'
         p=mp.get_context('spawn').Process(target=_worker,args=(task,d,str(path)))
