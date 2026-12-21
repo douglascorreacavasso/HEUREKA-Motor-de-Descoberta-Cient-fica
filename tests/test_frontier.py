@@ -1,5 +1,6 @@
 import unittest,tempfile,sqlite3
 from pathlib import Path
+from contextlib import closing
 import numpy as np
 from heureka import frontier
 from heureka.workspace import Workspace
@@ -43,7 +44,7 @@ class FrontierTests(unittest.TestCase):
             r=w.run(0,{'operation':'batch','tasks':[task],'confirm_execution':True,'budget':1})
             self.assertEqual(r['result']['completed'],1);self.assertTrue(w.audit()['integrity_ok'])
             self.assertEqual(w.run(0,{'operation':'batch','tasks':[{'bench':0,'data':{}}],'confirm_execution':True})['status'],'falha')
-            with sqlite3.connect(path) as db:db.execute("UPDATE investigation SET payload='{}' WHERE id=?",(r['id'],))
+            with closing(sqlite3.connect(path)) as db,db:db.execute("UPDATE investigation SET payload='{}' WHERE id=?",(r['id'],))
             self.assertFalse(w.audit()['integrity_ok'])
 
     def test_memory_and_method_review(self):

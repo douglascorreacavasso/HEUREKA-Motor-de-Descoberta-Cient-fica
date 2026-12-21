@@ -2,7 +2,7 @@ name: HEUREKA package candidate
 on:
   push:
     branches: [dev/heureka-alpha]
-    paths: ['heureka/**','launcher.py','installer/**','.github/workflows/installer.yml']
+    paths: ['heureka/**','launcher.py','installer/**','tests/test_*.py','.github/workflows/installer.yml']
   workflow_dispatch:
 permissions:
   contents: read

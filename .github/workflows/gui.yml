@@ -2,7 +2,7 @@ name: HEUREKA browser validation
 on:
   push:
     branches: [dev/heureka-alpha]
-    paths: ['heureka/**','tests/browser_*.py','.github/workflows/gui.yml']
+    paths: ['heureka/**','tests/browser_*.py','tests/test_*.py','.github/workflows/gui.yml']
   workflow_dispatch:
 jobs:
   chromium:
