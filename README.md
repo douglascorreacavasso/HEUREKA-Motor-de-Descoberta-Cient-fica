@@ -1,6 +1,6 @@
 # HEUREKA — Motor de Descoberta Científica
 Autor e idealizador: Douglas Corrêa Cavasso.
-Versão V1.0.0 — código de encerramento; consulte release.json para o pacote efetivamente aprovado.
+Versão V1.0.0 — release estável publicada e validada em CI. [Windows (.exe)](https://github.com/douglascorreacavasso/HEUREKA-Motor-de-Descoberta-Cient-fica/releases/download/v1.0.0/Instalar_Windows.exe) · [Linux x64](https://github.com/douglascorreacavasso/HEUREKA-Motor-de-Descoberta-Cient-fica/releases/download/v1.0.0/HEUREKA-linux-candidate.tar.gz) · [Release oficial](https://github.com/douglascorreacavasso/HEUREKA-Motor-de-Descoberta-Cient-fica/releases/tag/v1.0.0) · [Manual](docs/MANUAL-V1.md).
 
 ## Missão
 Coordenar perguntas, hipóteses concorrentes, experimentos, refutação, reprodução e evidências. Uma equação ajustada não é prova de causalidade nem descoberta inédita.

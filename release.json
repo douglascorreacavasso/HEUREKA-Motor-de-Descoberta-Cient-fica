@@ -1,29 +1,29 @@
 {
-  "version": "0.8.0-alpha.3",
-  "status": "candidate_validated",
-  "commit": "8031e6208d56727a6341327a6386e3909ccc57b7",
-  "validated_ci_run": 50720006582,
-  "windows": {
-    "architecture": "x64",
-    "artifact_name": "HEUREKA-Windows-candidate",
-    "artifact_url": "https://github.com/douglascorreacavasso/HEUREKA-Motor-de-Descoberta-Cient-fica/actions/runs/50720006582/artifacts/17403809294",
-    "file": "Instalar_Windows.exe",
-    "artifact_zip_sha256": "5d645ba24be5ec9ca39a79fc228692ac2d49e3a80514a9c87b2d2f46c8b081c6",
-    "installer_sha256": "677aa403e65ce9e94053c8474d40779b4868ef9d3d0b30fa2075eff034796137",
-    "installer_bytes": 184170423,
-    "ci_validated": true,
-    "artifact_expires": "2027-03-21"
+  "version": "1.0.0",
+  "commit": "e3f88d58dd71a327d5a4c37536f1d9b130bcdc60",
+  "ci_run": 50723449556,
+  "scope": "V1 bounded research operations; not independent scientific certification",
+  "assets": {
+    "Instalar_Windows.exe": {
+      "sha256": "957a8d87386dc3d188744c5412ccb97502b8713054c6383c457ad4e08e1fbbdb",
+      "bytes": 184198718,
+      "url": "https://github.com/douglascorreacavasso/HEUREKA-Motor-de-Descoberta-Cient-fica/releases/download/v1.0.0/Instalar_Windows.exe"
+    },
+    "HEUREKA-linux-candidate.tar.gz": {
+      "sha256": "0e81a1cd98a8f6bddcb3106c3b01832d13d01f7f7579e447e867b290dcdf1805",
+      "bytes": 40684656,
+      "url": "https://github.com/douglascorreacavasso/HEUREKA-Motor-de-Descoberta-Cient-fica/releases/download/v1.0.0/HEUREKA-linux-candidate.tar.gz"
+    }
   },
-  "linux": {
-    "architecture": "x64",
-    "artifact_url": "https://github.com/douglascorreacavasso/HEUREKA-Motor-de-Descoberta-Cient-fica/actions/runs/50720006582/artifacts/17403543786",
-    "package_sha256": "95cb5b2dd93a77615a4384658c00d1dc457c70e1e66739eb3ad23017f1205346",
-    "ci_validated": true,
-    "artifact_expires": "2027-03-21"
-  },
+  "status": "stable_published",
+  "release_url": "https://github.com/douglascorreacavasso/HEUREKA-Motor-de-Descoberta-Cient-fica/releases/tag/v1.0.0",
+  "validation_scope": "CI Windows x64, Linux x64, Science e Chromium; métodos delimitados, sem certificação científica independente",
+  "tests_ci_run": 50723449542,
+  "gui_ci_run": 50723449544,
   "limitations": [
-    "Windows com runtime científico privado; primeira inicialização PySR requer rede para Julia",
-    "Linux offline NumPy",
-    "V1 em homologação; artefatos candidatos preservados"
+    "Windows: PySR pode baixar Julia no primeiro uso; sem assinatura digital",
+    "Linux x64: NumPy offline",
+    "macOS/GPU e teste manual em PC independente não homologados",
+    "Integrações por contrato, sem certificação dos programas vizinhos"
   ]
 }
