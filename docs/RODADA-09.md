@@ -27,3 +27,6 @@ Repetição local completa 58/58 (3 motores nativos reais, sem skips). Regressã
 - Incerteza: em 100 amostras independentes simuladas de tamanho 100, 92/100 intervalos percentis nominalmente 95% contiveram a média verdadeira 5. Isso mostra variação e não comprova cobertura nominal universal.
 - Série histórica de manchas solares 1700–2008: pergunta de extrapolação recebeu prioridade 1,0; em 78 anos reservados, 16 observações ultrapassaram a tolerância 67,77 derivada apenas do treino. Refuta a tolerância do ajuste linear limitado, não uma teoria solar. Não foi aplicado bootstrap IID à série temporal.
 Resultados completos: docs/logs/R09-benchmark.json.
+
+Pacote Linux x64 offline V0.8.0-alpha.3, CI 50720006582, artefato 17403543786, tar.gz 40.654.216 bytes, SHA-256 95cb5b2dd93a77615a4384658c00d1dc457c70e1e66739eb3ad23017f1205346. Baixado, extraído e autocheck local aprovado (NumPy). Instalador Windows do mesmo código ainda em validação. CI de Core Linux/Windows e Science R09B 50720006587: 3/3 jobs aprovados.
+Matriz auditável dos 28 motores: [MATRIZ-28-MOTORES.md](MATRIZ-28-MOTORES.md).
