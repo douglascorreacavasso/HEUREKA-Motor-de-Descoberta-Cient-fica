@@ -7,8 +7,16 @@ class ExchangeTests(unittest.TestCase):
     def test_roundtrip_and_tamper(self):
         p=make('CAIN','observations',{'x':[1,2],'y':[3,4]})
         self.assertEqual(verify(p)['state'],'recebido_nao_validado')
-        p['payload']['y'][0]=99
+        p['payload_json']=p['payload_json'].replace('[3,4]','[99,4]')
         with self.assertRaises(ValueError):verify(p)
+    def test_numeric_lexemes_survive_browser_roundtrip(self):
+        import json,subprocess,shutil
+        p=make('CAIN','observations',{'values':[1.0,1e-7,9007199254740993]})
+        # The opaque canonical payload is unchanged even when a UI parses/re-serializes the envelope.
+        self.assertEqual(verify(json.loads(json.dumps(p)))['state'],'recebido_nao_validado')
+        if shutil.which('node'):
+            out=subprocess.run(['node','-e','process.stdout.write(JSON.stringify(JSON.parse(require("fs").readFileSync(0,"utf8"))))'],input=json.dumps(p),text=True,capture_output=True,check=True)
+            self.assertEqual(json.loads(out.stdout),p);verify(json.loads(out.stdout))
     def test_reject_unknown_source(self):
         with self.assertRaises(ValueError):make('unknown','simulation',{})
     def test_workspace(self):

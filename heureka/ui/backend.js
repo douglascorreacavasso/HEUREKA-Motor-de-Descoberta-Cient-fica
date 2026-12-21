@@ -24,7 +24,7 @@ const complex=()=>Boolean(templates[selected]||choice());
 const pair=()=>({x:data.map(a=>a[0]),y:data.map(a=>a[1])});
 function methodInput(op){
   const d=pair();
-  if(op==='import_exchange')return {operation:op,package:{schema:'heureka.exchange/1',source:'CAIN',kind:'observations',payload:{},sha256:''}};
+  if(op==='import_exchange')return {operation:op,package:{schema:'heureka.exchange/1',source:'CAIN',kind:'observations',payload_json:'{}',sha256:''}};
   if(op==='export_exchange')return {operation:op,id:history.find(h=>h.status==='executado'&&h.bench!==20)?.id||''};
   if(op==='questions')return {...d,operation:op};
   if(op==='uncertainty')return {operation:op,y:d.y,replicates:1000,seed:42,confidence:.95,assume_iid:false};

@@ -20,3 +20,6 @@ Seis bancadas backend, alternativas NumPy e 14 testes de referência.
 ## 0.8.0-alpha.2 — R09 (em validação)
 - Perguntas científicas, otimização limitada, bootstrap de incerteza, contraexemplos e intercâmbio JSON versionado; operações adicionadas sem remover anteriores.
 - CI real das bancadas em Chromium e evidências.
+
+## 0.8.0-alpha.3 — R09B
+- Corrigir intercâmbio no navegador preservando representação canônica do JSON.
