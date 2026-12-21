@@ -12,6 +12,8 @@ def main():
     p.add_argument('--native-status',action='store_true')
     p.add_argument('--native-self-test',action='store_true')
     p.add_argument('--db')
+    p.add_argument('--check-channel',action='store_true')
+    p.add_argument('--download-update',metavar='NEW_DIRECTORY')
     p.add_argument('--no-browser',action='store_true')
     p.add_argument('--port',type=int,default=0)
     p.add_argument('--backup',metavar='NEW_SQLITE')
@@ -22,6 +24,9 @@ def main():
     default=Path(os.environ.get('LOCALAPPDATA',Path.home()/'.local'/'share'))/'HEUREKA'/'heureka.sqlite'
     db=Path(args.db) if args.db else default
     db.parent.mkdir(parents=True,exist_ok=True)
+    if args.check_channel or args.download_update:
+        from heureka.updater import check_channel,download_channel
+        print(json.dumps(download_channel(db,args.download_update) if args.download_update else check_channel(),ensure_ascii=False));return
     if args.native_status:
         from heureka.native_runtime import bundled_info,probe
         info=bundled_info()

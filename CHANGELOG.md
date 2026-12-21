@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## V1.0.0 — R10
+- Consulta Crossref consentida e triagem lexical de novidade por evidências.
+- Curiosidade, previsão temporal, SCM contrafactual, lotes cumulativos, memória, auditoria de método/integridade e fila offline finita.
+- Verificação de atualizações oficial automática opt-in; download Windows verificado com snapshot e instalação autorizada.
+- Gate de publicação: regressão Core/Science, Chromium, pacote Windows/Linux e rollback da candidata V0.8, tudo no mesmo commit.
+
+# Histórico de versões
+
 ## 0.7.0-alpha.1 — 20/12/2026
 Benchmark histórico real; teste sintético de ruído, efeito nulo e estresse; backup/restauração com hash; correção de bloqueio SQLite Windows. Candidatos Linux e Windows compilados e aprovados em CI; 40/40 testes locais completos e 24/24 operações gráficas. Sem homologação final.
 

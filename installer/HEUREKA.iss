@@ -1,5 +1,5 @@
 #define AppName "HEUREKA"
-#define AppVersion "0.8.0-alpha.3"
+#define AppVersion "1.0.0"
 [Setup]
 AppId={{3E6F436B-764B-46DA-8071-37BD49D6EE27}
 AppName={#AppName}

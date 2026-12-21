@@ -22,6 +22,7 @@ jobs:
           set -o pipefail
           python tests/browser_smoke.py | tee browser-regression.log
           python tests/browser_methods.py | tee browser-methods.log
+          python tests/browser_frontier.py | tee browser-frontier.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -30,3 +31,4 @@ jobs:
             captures/
             browser-regression.log
             browser-methods.log
+            browser-frontier.log

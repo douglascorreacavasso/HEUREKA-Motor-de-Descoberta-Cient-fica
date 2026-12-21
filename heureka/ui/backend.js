@@ -12,11 +12,18 @@ const dynamicsExample=()=>{let time=[],states=[];for(let i=0;i<181;i++){let t=i*
 const templates={5:causalExample,6:dynamicsExample,7:()=>({replicates:3,seed:42}),9:causalExample,15:()=>({population:200,generations:50,replicates:8,initial_frequency:0.2,selection:0.1,seed:42}),12:()=>({id:history.find(h=>[1,2,3,4,5,6,7,8,9,10,11,13,14,22].includes(h.bench)&&h.status==='executado')?.id||''})};
 const advanceHints={5:'Exemplo sintético. Confirme assume_dag=true apenas se aceitar Z→T, Z→Y, T→Y, linearidade e ausência de confundimento não medido.',6:'Exemplo sintético. Substitua time e states por trajetória própria.',7:'Plano fatorial: réplicas e seed.',9:'Mesmo DAG causal. Contraste linear, não contrafactual individual.',12:'ID da evidência offline determinística a reproduzir.',15:'Experimento Wright–Fisher simplificado: população, gerações, réplicas, frequência e seleção.'};
 const methods={
-  3:['questions','Priorizar perguntas científicas','Heurísticas auditáveis sobre lacunas de evidência; não afirmar novidade.'],
-  7:['optimize','Otimizar experimento','Candidatos limitados à faixa observada no treino. Confirme a direção e os candidatos.'],
-  10:['uncertainty','Intervalo de confiança (bootstrap)','Confirme assume_iid=true somente para observações independentes e identicamente distribuídas.'],
-  11:['counterexamples','Buscar contraexemplos','Defina tolerance antes de examinar os erros do conjunto reservado.'],
-  20:['import_exchange','Validar pacote de outro programa','Cole o JSON heureka.exchange/1. Integridade não comprova autoria ou validade científica.']
+  0:[['batch','Executar fila científica','Fila offline finita. Confirme a execução após revisar as tarefas.']],
+  3:[['questions','Priorizar perguntas científicas','Heurísticas auditáveis sobre lacunas de evidência; não afirmar novidade.'],['curiosity','Fila de curiosidade','Propostas de investigação limitada por orçamento.']],
+  6:[['temporal','Previsão temporal AR','Série ordenada e igualmente espaçada; previsão de um passo.']],
+  7:[['optimize','Otimizar experimento','Candidatos limitados à faixa observada no treino. Confirme a direção e os candidatos.']],
+  9:[['counterfactual','Contrafactual individual (SCM assumido)','Confirme DAG e modelo estrutural linear aditivo antes de intervir.']],
+  10:[['uncertainty','Intervalo de confiança (bootstrap)','Confirme assume_iid=true somente para observações independentes e identicamente distribuídas.']],
+  11:[['counterexamples','Buscar contraexemplos','Defina tolerance antes de examinar os erros do conjunto reservado.']],
+  16:[['cumulative','Aprendizagem cumulativa','Lotes de treino separados de um teste final independente.']],
+  17:[['literature','Consultar Crossref','Somente o texto query será enviado; confirme allow_network=true.'],['novelty','Triar novidade em corpus fornecido','Insira referências reais; triagem lexical não prova novidade.'],['novelty_from_evidence','Triar hipótese em consulta anterior','ID de busca Crossref anterior e texto da hipótese.']],
+  19:[['memory_search','Pesquisar memória de evidências','Busca lexical local por termos nos resultados e notas.']],
+  20:[['import_exchange','Validar pacote de outro programa','Cole o JSON heureka.exchange/1. Integridade não comprova autoria ou validade científica.'],['export_exchange','Preparar pacote de evidência','Informe o ID de uma evidência local. O pacote é gerado sem transmissão.']],
+  21:[['audit_integrity','Auditar integridade de registros','Verifica hashes e consistência local; não certifica ciência.'],['method_review','Revisar método de evidência','Checklist automático sobre uma evidência anterior.']]
 };
 let advancedCache={},methodState={};
 const choice=()=>methodState[selected]||'';
@@ -27,6 +34,21 @@ function methodInput(op){
   if(op==='import_exchange')return {operation:op,package:{schema:'heureka.exchange/1',source:'CAIN',kind:'observations',payload_json:'{}',sha256:''}};
   if(op==='export_exchange')return {operation:op,id:history.find(h=>h.status==='executado'&&h.bench!==20)?.id||''};
   if(op==='questions')return {...d,operation:op};
+  if(op==='curiosity')return {...d,operation:op,budget:3};
+  if(op==='temporal')return {operation:op,x:Array.from({length:160},(_,i)=>i),y:Array.from({length:160},(_,i)=>Math.sin(i/4))};
+  if(op==='counterfactual')return {...causalExample(),operation:op,assume_structural:false,individual:0,treatment_new:0};
+  if(op==='cumulative'){
+    const x=Array.from({length:30},(_,i)=>i);
+    return {operation:op,batches:[{x,y:x.map(v=>3*v+2+10*Math.sin(v))},{x,y:x.map(v=>3*v+2)}],holdout:{x,y:x.map(v=>3*v+2)},confirm_holdout:false};
+  }
+  if(op==='literature')return {operation:op,query:'symbolic regression scientific discovery',limit:10,allow_network:false};
+  if(op==='novelty')return {operation:op,claim:'',references:[]};
+  if(op==='novelty_from_evidence')return {operation:op,claim:'',id:history.find(h=>h.bench===17&&h.status==='executado')?.id||''};
+  if(op==='audit_integrity')return {operation:op};
+  if(op==='memory_search')return {operation:op,query:'matemática'};
+  if(op==='method_review')return {operation:op,id:history.find(h=>h.status==='executado')?.id||''};
+  if(op==='batch')return {operation:op,budget:2,confirm_execution:false,tasks:[{bench:4,data:d},{bench:3,data:{...d,operation:'questions'}}]};
+
   if(op==='uncertainty')return {operation:op,y:d.y,replicates:1000,seed:42,confidence:.95,assume_iid:false};
   if(op==='counterexamples')return {...d,operation:op,tolerance:1};
   if(op==='optimize'){
@@ -38,13 +60,12 @@ function configureInput(){
   const op=choice(),m=methods[selected];
   $('#methodBox').hidden=!m;
   $('#methodChoice').replaceChildren(new Option('Operação original',''));
-  if(m)$('#methodChoice').append(new Option(m[1],m[0]));
-  if(selected===20)$('#methodChoice').append(new Option('Preparar pacote de evidência','export_exchange'));
+  if(m)for(const [value,label] of m)$('#methodChoice').append(new Option(label,value));
   $('#methodChoice').value=op;
   $('#advanced').hidden=!complex();
   if(complex()){
     $('#advancedInput').value=advancedCache[selected+':'+op]||JSON.stringify(op?methodInput(op):templates[selected](),null,1);
-    $('#advancedHint').textContent=op==='export_exchange'?'Informe o ID de uma evidência local. O pacote é gerado sem transmissão.':op?m[2]:advanceHints[selected];
+    $('#advancedHint').textContent=op?m.find(x=>x[0]===op)?.[2]:advanceHints[selected];
   }
 }
 $('#methodChoice').onchange=()=>{
@@ -64,6 +85,7 @@ function display(r){
       const x=r.data.x.slice(-r.result.test_predictions.length);
       draw('Previsões do motor — conjunto reservado (RMSE abaixo)',plot(x.map((v,i)=>[v,r.result.test_predictions[i]]),'line'));
     }
+    if(r.result.curve)draw('Curva cumulativa (RMSE no teste final)',plot(r.result.curve.map(v=>[v.n_train,v.rmse_holdout]),'line'));
     if(selected===6&&r.data.time)draw('Trajetória observada — estado x0 por tempo',plot(r.data.time.map((v,i)=>[v,r.data.states[i][0]]),'line'));
     if(selected===8&&r.result.distance)draw('Distância ideal (m) por tempo (s)',plot(r.result.time.map((v,i)=>[v,r.result.distance[i]]),'line'));
     if(selected===11&&r.result.residuals)draw('Resíduos no teste reservado',plot(r.result.residuals.map((v,i)=>[i,v]),'scatter'));
@@ -93,6 +115,7 @@ run=async function(){
   busy=true;document.querySelector('nav .primary').disabled=true;$('#status').textContent='Executando no backend…';
   try{
     const input=complex()?JSON.parse($('#advancedInput').value):[0,17,18,19,20,21,23].includes(bench)?{}:{x:data.map(a=>a[0]),y:data.map(a=>a[1])};
+    if(input.operation==='literature'&&input.allow_network===true&&!confirm('Enviar somente o texto da consulta à Crossref?')){$('#status').textContent='Consulta cancelada';return;}
     const r=await request('/api/run',{bench,data:input,mode,note:$('#note').value});results.set(bench,r);
     history=await request('/api/history');if(selected===bench)display(r);
     $('#status').textContent=r.status==='executado'?'Registro persistido · '+r.id.slice(0,12):'Falha registrada · '+r.id.slice(0,12);
@@ -109,6 +132,31 @@ exportRun=async function(){
 const importOriginal=$('#file').onchange;
 $('#file').onchange=async e=>{results.clear();await importOriginal(e);advancedCache={};configureInput();if($('#status').textContent.startsWith('CSV importado'))$('#dataSource').textContent='CSV importado · '+data.length+' linhas; origem fornecida pelo usuário.'};
 reset=function(){if(confirm('Reiniciar a tela e restaurar o exemplo? O SQLite será preservado.'))location.reload()};
+let updateState=null;
+function showUpdate(s){
+  updateState=s;$('#updateAuto').checked=!!s.auto_check;
+  $('#updateInfo').textContent=JSON.stringify(s,null,2);
+  $('#updateStage').disabled=!(s.state==='disponivel'&&s.platform_supported);
+  $('#updateIndicator').textContent=s.state==='disponivel'?'Atualização disponível':'Atualizações';
+}
+$('#updateIndicator').onclick=async()=>{
+  $('#updateDialog').showModal();
+  try{showUpdate(await request('/api/update/status'))}catch(e){$('#updateInfo').textContent=e.message}
+};
+$('#updateCheck').onclick=async()=>{
+  $('#updateInfo').textContent='Consultando canal oficial…';
+  try{showUpdate(await request('/api/update/check',{}))}catch(e){$('#updateInfo').textContent=e.message}
+};
+$('#updateAuto').onchange=async()=>{
+  try{showUpdate(await request('/api/update/configure',{enabled:$('#updateAuto').checked}))}catch(e){$('#updateInfo').textContent=e.message}
+};
+$('#updateStage').onclick=async()=>{
+  if(!updateState||!confirm('Baixar instalador oficial, verificar SHA-256 e criar backup do banco? Não será executado automaticamente.'))return;
+  $('#updateStage').disabled=true;$('#updateInfo').textContent='Baixando e verificando…';
+  try{const s=await request('/api/update/stage',{version:updateState.latest});$('#updateInfo').textContent=JSON.stringify(s,null,2)+'\nFeche o aplicativo e execute o instalador verificado.'}catch(e){$('#updateInfo').textContent=e.message;$('#updateStage').disabled=false}
+};
+request('/api/update/status').then(showUpdate).catch(()=>{});
+setInterval(()=>request('/api/update/status').then(s=>{if(!$('#updateDialog').open)showUpdate(s)}).catch(()=>{}),15000);
 request('/api/history').then(h=>{history=h;show(0)}).catch(e=>{$('#result').textContent='Backend indisponível: '+e.message;document.querySelector('nav .primary').disabled=true});
 show(0);
 })();

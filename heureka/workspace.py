@@ -11,7 +11,7 @@ from .experiments import investigate
 from .adapters import availability
 from .native_runtime import bundled_info
 from .core import compare
-from . import methods, exchange
+from . import methods, exchange, frontier
 
 # IDs preserve order from original V0.2; only these operations are wired.
 SUPPORTED=set(range(24))
@@ -59,6 +59,35 @@ class Workspace:
             payload={'schema':1,'bench':bench,'dataset_sha256':digest(data),'data':data,'mode':mode,'note':note,'status':'falha','result':{'error':str(e)[:1000]}}
             key=self.save(bench,payload)
             return {'id':key,**payload}
+    def audit(self):
+        checked=0;failures=[]
+        with closing(sqlite3.connect(self.path)) as db:
+            for key,bench,raw in db.execute('SELECT id,bench,payload FROM investigation ORDER BY rowid'):
+                checked+=1
+                try:
+                    p=json.loads(raw)
+                    if digest(p)!=key or p['bench']!=bench or digest(p['data'])!=p['dataset_sha256']:failures.append(key)
+                except (ValueError,KeyError,TypeError):failures.append(key)
+        return {'checked':checked,'integrity_ok':not failures,'invalid_ids':failures[:100],'invalid_count':len(failures),
+                'limitation':'Verificação local de integridade, não assinatura, autoria ou auditoria científica independente.'}
+
+    def batch(self,data):
+        tasks=data['tasks'];budget=data.get('budget',5)
+        allowed={1,2,3,4,7,8,10,11,13,14,16,22}
+        allowed_ops={None,'questions','curiosity','optimize','uncertainty','counterexamples','cumulative'}
+        if data.get('confirm_execution') is not True:raise ValueError('Confirme execução da fila offline')
+        if type(budget) is not int or not 1<=budget<=8 or not isinstance(tasks,list) or not 1<=len(tasks)<=budget:raise ValueError('Orçamento de 1–8 tarefas')
+        for task in tasks:
+            if not isinstance(task,dict) or type(task.get('bench')) is not int or task['bench'] not in allowed or not isinstance(task.get('data'),dict) or task['data'].get('operation') not in allowed_ops:
+                raise ValueError('Fila aceita apenas operações offline permitidas; sem recursão ou rede')
+            if len(canonical(task['data']).encode())>1_000_000:raise ValueError('Tarefa excede orçamento de dados')
+        results=[]
+        for task in tasks:
+            r=self.run(task['bench'],task['data'],'fallback','Execução de fila pré-autorizada')
+            results.append({'id':r['id'],'bench':r['bench'],'status':r['status']})
+            if r['status']!='executado':break
+        return {'jobs':results,'planned':len(tasks),'completed':sum(r['status']=='executado' for r in results),
+                'stopped_on_failure':any(r['status']!='executado' for r in results),'limitation':'Fila sequencial finita de métodos offline; não agente de descoberta irrestrita.'}
     def compute(self,b,d,mode):
         operation=d.get('operation')
         if b==20 and operation=='import_exchange':return exchange.verify(d['package'])
@@ -67,9 +96,35 @@ class Workspace:
             if digest(evidence)!=d['id']:raise ValueError('Integridade de evidência local não confere')
             return {'package':exchange.make('HEUREKA','evidence',{'id':d['id'],'evidence':evidence}),
                     'limitation':'Pacote local para intercâmbio; nenhuma publicação ou transmissão automática.'}
+        if b==17 and operation=='novelty_from_evidence':
+            previous=self.get(d['id'])
+            if previous['status']!='executado' or previous['bench']!=17 or previous['data'].get('operation')!='literature':
+                raise ValueError('Informe uma consulta bibliográfica anterior bem-sucedida')
+            return {**frontier.novelty({'claim':d['claim'],'references':previous['result']['references']}),'source_evidence':d['id']}
+        if b==19 and operation=='memory_search':
+            query=frontier._text(d['query'],300);terms=frontier._tokens(query);matches=[]
+            if not terms:raise ValueError('Consulta sem termos úteis')
+            for record in self.list(500):
+                payload=record['payload'];tokens=frontier._tokens(NAMES[record['bench']]+' '+payload.get('note','')+' '+canonical(payload.get('result',{}))[:12000])
+                score=len(terms&tokens)/len(terms)
+                if score:matches.append({'id':record['id'],'bench':record['bench'],'score':score,'matched_terms':sorted(terms&tokens),'note':payload.get('note','')[:300]})
+            return {'matches':sorted(matches,key=lambda x:(-x['score'],x['id']))[:25],'limitation':'Busca lexical nas 500 evidências locais mais recentes; sem embeddings ou comprovação de relevância científica.'}
+        if b==21 and operation=='method_review':
+            key=d['id'];p=self.get(key);result=p['result']
+            checks={'integrity':digest(p)==key and digest(p['data'])==p['dataset_sha256'],'executed':p['status']=='executado',
+                    'limitation_declared':bool(result.get('limitation')),'holdout_reported':any(k in result for k in ('test_n','test_rmse','rmse_test','n_holdout','test_predictions')),
+                    'causal_assumptions_explicit':p['data'].get('assume_dag') is True if p['bench'] in {5,9} else None}
+            return {'reviewed_id':key,'checks':checks,'external_validation':False,'limitation':'Checklist metodológico automático; não parecer de especialista nem integração certificada com outro programa.'}
+        if b==21 and operation=='audit_integrity':
+            return self.audit()
+        if b==0 and operation=='batch':
+            return self.batch(d)
         if operation is not None:
             ops={(3,'questions'):methods.questions,(7,'optimize'):methods.optimize,
-                 (10,'uncertainty'):methods.uncertainty,(11,'counterexamples'):methods.counterexamples}
+                 (10,'uncertainty'):methods.uncertainty,(11,'counterexamples'):methods.counterexamples,
+                 (3,'curiosity'):frontier.curiosity,(6,'temporal'):frontier.temporal,
+                 (9,'counterfactual'):frontier.counterfactual,(16,'cumulative'):frontier.cumulative,
+                 (17,'literature'):frontier.literature,(17,'novelty'):frontier.novelty}
             if (b,operation) not in ops:raise ValueError('Operação científica não disponível nesta bancada')
             return ops[b,operation](d)
         if b==0:

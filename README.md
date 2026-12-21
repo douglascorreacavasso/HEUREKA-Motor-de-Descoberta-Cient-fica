@@ -1,6 +1,6 @@
 # HEUREKA — Motor de Descoberta Científica
 Autor e idealizador: Douglas Corrêa Cavasso.
-Versão 0.1 — desenvolvimento, não homologada.
+Versão V1.0.0 — código de encerramento; consulte release.json para o pacote efetivamente aprovado.
 
 ## Missão
 Coordenar perguntas, hipóteses concorrentes, experimentos, refutação, reprodução e evidências. Uma equação ajustada não é prova de causalidade nem descoberta inédita.
@@ -52,7 +52,10 @@ Consulte [registro R04](docs/RODADA-04.md) e os logs em docs/logs. A API antiga 
 - [R07](docs/RODADA-07.md) contém limites do empacotamento, instalação, recuperação e pendências. Nenhuma declaração de release final.
 
 ### R08 — candidata em validação
-O instalador aprovado permanece o V0.7 indicado em release.json. A R08 acrescenta runtime científico privado Windows e preparação de atualização com snapshot. Veja [R08](docs/RODADA-08.md).
+A candidata V0.8 foi posteriormente aprovada no Windows e no Linux (CI 50720006582). A R08 acrescenta runtime científico privado Windows e preparação de atualização com snapshot. Veja [R08](docs/RODADA-08.md).
 
 ### R09 — métodos científicos e intercâmbio
 Veja [R09](docs/RODADA-09.md) e o [contrato](docs/EXCHANGE.md).
+
+### R10 — V1 operacional
+[Registro final](docs/RODADA-10.md) · [Matriz de escopo V1](docs/MATRIZ-V1.md). Atualizações: abra Atualizações, habilite a verificação ao iniciar se desejar, ou consulte manualmente. O Windows disponibiliza download verificado e snapshot local; a instalação só é executada pelo usuário após fechar HEUREKA. O canal é a release estável do repositório oficial; a ausência de SHA-256 verificável bloqueia download. O modo fonte usa `python launcher.py --check-channel`. Em caso de regressão, preserve o banco, use a release anterior e restaure somente em nova cópia (README acima). Sem assinatura digital ou validação científica externa.
