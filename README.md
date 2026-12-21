@@ -1,6 +1,6 @@
 # HEUREKA — Motor de Descoberta Científica
 Autor e idealizador: Douglas Corrêa Cavasso.
-Versão 0.1 — desenvolvimento, não homologada.
+Versão V1.0.0 — release estável publicada e validada em CI. [Windows (.exe)](https://github.com/douglascorreacavasso/HEUREKA-Motor-de-Descoberta-Cient-fica/releases/download/v1.0.0/Instalar_Windows.exe) · [Linux x64](https://github.com/douglascorreacavasso/HEUREKA-Motor-de-Descoberta-Cient-fica/releases/download/v1.0.0/HEUREKA-linux-candidate.tar.gz) · [Release oficial](https://github.com/douglascorreacavasso/HEUREKA-Motor-de-Descoberta-Cient-fica/releases/tag/v1.0.0) · [Manual](docs/MANUAL-V1.md).
 
 ## Missão
 Coordenar perguntas, hipóteses concorrentes, experimentos, refutação, reprodução e evidências. Uma equação ajustada não é prova de causalidade nem descoberta inédita.
@@ -38,3 +38,24 @@ Candidatos adicionais: SciPy, statsmodels, PyMC, Pint, DuckDB, MLflow, OpenAlex,
 ## Homologação
 Testes com verdade conhecida: recuperação de relações, confundimento, efeito nulo, ruído, dados ausentes, extrapolação, vazamento temporal, múltiplas comparações, reprodução por seeds e falhas de workers. Bolsa: walk-forward, custos e viés de sobrevivência; nenhuma promessa de retorno.
 Instalador Windows x64 EXE/MSI único, atualização e rollback, ícone único, modo aula opcional, index somente informativo e downloads liberados após CI nativa. Protocolo Universal/PTSA/OBase: conferir documentos oficiais antes de declarar conformidade. Não atribuir licença ao código autoral sem autorização.
+
+## Rodada 04 — execução científica
+Consulte [registro R04](docs/RODADA-04.md) e os logs em docs/logs. A API antiga é preservada; use CLI com --task e --mode para os motores novos. O modo fallback é offline; o modo native não substitui a biblioteca especializada. O PySR pode inicializar Julia e baixar dependências quando expressamente selecionado.
+ 
+## Rodada 05 — interface local
+`python -m pip install numpy` e `python -m heureka.server`; abra a URL exibida (loopback). Opcional: `pip install -r requirements-science.txt` para os motores originais. Dados persistidos em heureka.sqlite (ou --db caminho). Consulte [R05](docs/RODADA-05.md). Não é um instalador homologado.
+ 
+## R06/R07 — benchmark e distribuição candidata
+- `python -m heureka.validation`: benchmark histórico, ruído, confundimento e estresse. [R06](docs/RODADA-06.md).
+- `python launcher.py`: aplicação local; `python launcher.py --self-test`: teste de distribuição.
+- `python launcher.py --backup snapshot.sqlite`: cópia SQLite verificada; `--restore-copy snapshot.sqlite recuperado.sqlite SHA256`: restauração em arquivo novo.
+- [R07](docs/RODADA-07.md) contém limites do empacotamento, instalação, recuperação e pendências. Nenhuma declaração de release final.
+
+### R08 — candidata em validação
+A candidata V0.8 foi posteriormente aprovada no Windows e no Linux (CI 50720006582). A R08 acrescenta runtime científico privado Windows e preparação de atualização com snapshot. Veja [R08](docs/RODADA-08.md).
+
+### R09 — métodos científicos e intercâmbio
+Veja [R09](docs/RODADA-09.md) e o [contrato](docs/EXCHANGE.md).
+
+### R10 — V1 operacional
+[Registro final](docs/RODADA-10.md) · [Matriz de escopo V1](docs/MATRIZ-V1.md). Atualizações: abra Atualizações, habilite a verificação ao iniciar se desejar, ou consulte manualmente. O Windows disponibiliza download verificado e snapshot local; a instalação só é executada pelo usuário após fechar HEUREKA. O canal é a release estável do repositório oficial; a ausência de SHA-256 verificável bloqueia download. O modo fonte usa `python launcher.py --check-channel`. Em caso de regressão, preserve o banco, use a release anterior e restaure somente em nova cópia (README acima). Sem assinatura digital ou validação científica externa.
