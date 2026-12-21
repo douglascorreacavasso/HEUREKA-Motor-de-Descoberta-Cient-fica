@@ -53,3 +53,6 @@ Consulte [registro R04](docs/RODADA-04.md) e os logs em docs/logs. A API antiga 
 
 ### R08 — candidata em validação
 O instalador aprovado permanece o V0.7 indicado em release.json. A R08 acrescenta runtime científico privado Windows e preparação de atualização com snapshot. Veja [R08](docs/RODADA-08.md).
+
+### R09 — métodos científicos e intercâmbio
+Veja [R09](docs/RODADA-09.md) e o [contrato](docs/EXCHANGE.md).

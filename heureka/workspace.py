@@ -11,6 +11,7 @@ from .experiments import investigate
 from .adapters import availability
 from .native_runtime import bundled_info
 from .core import compare
+from . import methods, exchange
 
 # IDs preserve order from original V0.2; only these operations are wired.
 SUPPORTED=set(range(24))
@@ -59,6 +60,18 @@ class Workspace:
             key=self.save(bench,payload)
             return {'id':key,**payload}
     def compute(self,b,d,mode):
+        operation=d.get('operation')
+        if b==20 and operation=='import_exchange':return exchange.verify(d['package'])
+        if b==20 and operation=='export_exchange':
+            evidence=self.get(d['id'])
+            if digest(evidence)!=d['id']:raise ValueError('Integridade de evidência local não confere')
+            return {'package':exchange.make('HEUREKA','evidence',{'id':d['id'],'evidence':evidence}),
+                    'limitation':'Pacote local para intercâmbio; nenhuma publicação ou transmissão automática.'}
+        if operation is not None:
+            ops={(3,'questions'):methods.questions,(7,'optimize'):methods.optimize,
+                 (10,'uncertainty'):methods.uncertainty,(11,'counterexamples'):methods.counterexamples}
+            if (b,operation) not in ops:raise ValueError('Operação científica não disponível nesta bancada')
+            return ops[b,operation](d)
         if b==0:
             entries=self.inventory()
             return {'total_registrado':len(entries),'recentes':entries[:10]}

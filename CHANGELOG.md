@@ -16,3 +16,7 @@ Seis bancadas backend, alternativas NumPy e 14 testes de referência.
 - Runtime científico privado Windows, com dependências fixadas e execução isolada.
 - Preparação de atualização com cópia verificada e snapshot SQLite; CI de migração e rollback V0.7↔V0.8.
 - Testes de protocolo, falha, timeout e preservação; sem homologação final até verificar CI.
+
+## 0.8.0-alpha.2 — R09 (em validação)
+- Perguntas científicas, otimização limitada, bootstrap de incerteza, contraexemplos e intercâmbio JSON versionado; operações adicionadas sem remover anteriores.
+- CI real das bancadas em Chromium e evidências.
