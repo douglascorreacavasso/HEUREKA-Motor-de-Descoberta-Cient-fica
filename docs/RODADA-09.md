@@ -17,3 +17,13 @@ Estas operações são complementares às anteriores nas mesmas 24 bancadas, nã
 
 ## Correção de interoperabilidade
 CI Chromium 50719703823: 24/24 anteriores e quatro novas operações executadas; importação de pacote falhou porque o navegador normalizou números do payload e alterou a representação usada pelo hash. O formato candidato foi corrigido para payload_json canônico opaco (preserva 1.0 e inteiros maiores que 2^53). Acrescentado teste de roundtrip JSON/JavaScript; repetir a CI GUI antes da aprovação final.
+
+## Confirmação R09B — 0.8.0-alpha.3 (21/12/2026)
+Repetição local completa 58/58 (3 motores nativos reais, sem skips). Regressão de navegador GitHub Actions 50720006444 aprovada: 24/24 operações originais, quatro novas operações, exportação e importação do pacote corrigido. 29 capturas reais arquivadas em artefato 17403048967, SHA-256 5608669c22a9ca616652360298c107ff65ae412048e130eeccfc372718fd3cab. A captura de otimização foi inspecionada; o resultado computacional e o gráfico estão legíveis. O arquivo de evidências está salvo separadamente. Links: https://github.com/douglascorreacavasso/HEUREKA-Motor-de-Descoberta-Cient-fica/actions/runs/50720006444 e https://github.com/douglascorreacavasso/HEUREKA-Motor-de-Descoberta-Cient-fica/actions/runs/50720006444/artifacts/17403048967 .
+
+### Benchmark adicional (reproduzível)
+`PYTHONPATH=. python examples/benchmark_r09.py`
+- Otimização: 120 ajustes sintéticos (30 seeds × 4 níveis de ruído). Com desvio 1, perda verdadeira média 0,03192 contra 0,3025 de candidato central fixo; sem ruído, perda numérica desprezível. É uma família quadrática corretamente especificada e um domínio finito, não otimizador universal.
+- Incerteza: em 100 amostras independentes simuladas de tamanho 100, 92/100 intervalos percentis nominalmente 95% contiveram a média verdadeira 5. Isso mostra variação e não comprova cobertura nominal universal.
+- Série histórica de manchas solares 1700–2008: pergunta de extrapolação recebeu prioridade 1,0; em 78 anos reservados, 16 observações ultrapassaram a tolerância 67,77 derivada apenas do treino. Refuta a tolerância do ajuste linear limitado, não uma teoria solar. Não foi aplicado bootstrap IID à série temporal.
+Resultados completos: docs/logs/R09-benchmark.json.
