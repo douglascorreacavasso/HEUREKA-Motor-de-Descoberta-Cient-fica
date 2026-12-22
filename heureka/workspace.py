@@ -11,7 +11,7 @@ from .experiments import investigate
 from .adapters import availability
 from .native_runtime import bundled_info
 from .core import compare
-from . import methods, exchange, frontier
+from . import methods, exchange, frontier, temporal_learning
 
 # IDs preserve order from original V0.2; only these operations are wired.
 SUPPORTED=set(range(24))
@@ -101,6 +101,26 @@ class Workspace:
             if previous['status']!='executado' or previous['bench']!=17 or previous['data'].get('operation')!='literature':
                 raise ValueError('Informe uma consulta bibliográfica anterior bem-sucedida')
             return {**frontier.novelty({'claim':d['claim'],'references':previous['result']['references']}),'source_evidence':d['id']}
+        if b==6 and operation=='temporal_adaptive':
+            if mode!='fallback':raise ValueError('Aprendizado temporal executa apenas localmente')
+            refs=d.get('evidence_ids',[])
+            if (not isinstance(refs,list) or len(refs)>5 or
+                any(not isinstance(k,str) or len(k)!=64 for k in refs) or len(set(refs))!=len(refs)):
+                raise ValueError('Selecione até cinco evidências distintas')
+            series=digest(vector(d['y'],'série',80).tolist())
+            seen={series}; records=[]
+            for key in refs:
+                p=self.get(key)
+                if p['bench']!=6 or p['status']!='executado' or p['data'].get('operation')!='temporal_adaptive' or digest(p)!=key:
+                    raise ValueError('Referência temporal incompatível')
+                r=p['result'];sid=r['series_sha256']
+                if sid in seen or series in r['ancestor_series_sha256']:
+                    raise ValueError('Proveniência reutiliza série de avaliação')
+                seen.add(sid);records.append(r)
+            ancestors=sorted((seen-{series})|{x for r in records for x in r['ancestor_series_sha256']})
+            if len(ancestors)>50:raise ValueError('Proveniência excede 50 séries')
+            result=temporal_learning.forecast(d,temporal_learning.evidence_prior(records))
+            return {**result,'series_sha256':series,'source_evidence_ids':refs,'ancestor_series_sha256':ancestors}
         if b==19 and operation=='memory_search':
             query=frontier._text(d['query'],300);terms=frontier._tokens(query);matches=[]
             if not terms:raise ValueError('Consulta sem termos úteis')
@@ -173,6 +193,12 @@ class Workspace:
             recent=self.list(20);nodes=[];edges=[]
             for e in recent:
                 ds=e['payload']['dataset_sha256'];nodes.extend([{'id':ds,'type':'dataset'},{'id':e['id'],'type':'evidência'}]);edges.append({'from':ds,'to':e['id'],'type':'executado_com'})
+            for e in recent:
+                r=e['payload'].get('result',{})
+                if r.get('schema')!='heureka.temporal-learning/1': continue
+                for key in r['source_evidence_ids']:
+                    nodes.append({'id':key,'type':'evidência'})
+                    edges.append({'from':key,'to':e['id'],'type':'prior_temporal'})
             return {'nodes':list({n['id']:n for n in nodes}.values()),'edges':edges,'limitation':'Grafo de proveniência, não grafo causal descoberto.'}
         if b==20:return {'installed':availability(),'private_runtime':bundled_info(),'limitation':'Presença de módulo não comprova execução; contratos com outros programas pendentes.'}
         if b==21:

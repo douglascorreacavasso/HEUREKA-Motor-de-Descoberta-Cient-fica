@@ -14,7 +14,7 @@ const advanceHints={5:'Exemplo sintético. Confirme assume_dag=true apenas se ac
 const methods={
   0:[['batch','Executar fila científica','Fila offline finita. Confirme a execução após revisar as tarefas.']],
   3:[['questions','Priorizar perguntas científicas','Heurísticas auditáveis sobre lacunas de evidência; não afirmar novidade.'],['curiosity','Fila de curiosidade','Propostas de investigação limitada por orçamento.']],
-  6:[['temporal','Previsão temporal AR','Série ordenada e igualmente espaçada; previsão de um passo.']],
+  6:[['temporal','Previsão temporal AR','Série ordenada e igualmente espaçada; previsão de um passo.'],['temporal_adaptive','Comparar hipóteses adaptativas (experimental)','Aprendizado de pesos online e comparação com AR-ridge; não altera o método padrão.']],
   7:[['optimize','Otimizar experimento','Candidatos limitados à faixa observada no treino. Confirme a direção e os candidatos.']],
   9:[['counterfactual','Contrafactual individual (SCM assumido)','Confirme DAG e modelo estrutural linear aditivo antes de intervir.']],
   10:[['uncertainty','Intervalo de confiança (bootstrap)','Confirme assume_iid=true somente para observações independentes e identicamente distribuídas.']],
@@ -35,6 +35,7 @@ function methodInput(op){
   if(op==='export_exchange')return {operation:op,id:history.find(h=>h.status==='executado'&&h.bench!==20)?.id||''};
   if(op==='questions')return {...d,operation:op};
   if(op==='curiosity')return {...d,operation:op,budget:3};
+  if(op==='temporal_adaptive')return {operation:op,evidence_ids:[],x:Array.from({length:160},(_,i)=>i),y:Array.from({length:160},(_,i)=>Math.sin(i/4))};
   if(op==='temporal')return {operation:op,x:Array.from({length:160},(_,i)=>i),y:Array.from({length:160},(_,i)=>Math.sin(i/4))};
   if(op==='counterfactual')return {...causalExample(),operation:op,assume_structural:false,individual:0,treatment_new:0};
   if(op==='cumulative'){
