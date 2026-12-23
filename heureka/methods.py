@@ -71,3 +71,9 @@ def counterexamples(data):
     r=y[n:]-p;bad=np.flatnonzero(np.abs(r)>tol)
     return {'tolerance':tol,'test_n':len(r),'count':len(bad),'counterexamples':[{'index':int(n+i),'x':float(x[n+i]),'observed':float(y[n+i]),'predicted':float(p[i]),'residual':float(r[i])} for i in bad],
             'limitation':'Contraexemplos empíricos à tolerância pré-especificada do ajuste linear; não refutação de toda hipótese científica.'}
+
+
+def multiplicity(data):
+    """Optional synthetic review; original scientific methods unchanged."""
+    from .multiplicity import multiple_tests
+    return multiple_tests(data)
