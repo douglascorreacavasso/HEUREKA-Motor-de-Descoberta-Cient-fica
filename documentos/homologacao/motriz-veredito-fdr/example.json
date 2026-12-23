@@ -1,0 +1,58 @@
+{
+  "operation": "multiplicity",
+  "schema": "heureka.synthetic-binomial-family/1",
+  "synthetic": true,
+  "assume_independent": true,
+  "predeclared_family": true,
+  "alpha": 0.05,
+  "tests": [
+    {
+      "id": "h0",
+      "n": 100,
+      "k": 51,
+      "p0": 0.5
+    },
+    {
+      "id": "h1",
+      "n": 100,
+      "k": 62,
+      "p0": 0.5
+    },
+    {
+      "id": "h2",
+      "n": 100,
+      "k": 75,
+      "p0": 0.5
+    },
+    {
+      "id": "h3",
+      "n": 100,
+      "k": 39,
+      "p0": 0.5
+    },
+    {
+      "id": "h4",
+      "n": 100,
+      "k": 50,
+      "p0": 0.5
+    },
+    {
+      "id": "h5",
+      "n": 100,
+      "k": 60,
+      "p0": 0.5
+    },
+    {
+      "id": "h6",
+      "n": 100,
+      "k": 65,
+      "p0": 0.5
+    },
+    {
+      "id": "h7",
+      "n": 100,
+      "k": 70,
+      "p0": 0.5
+    }
+  ]
+}
