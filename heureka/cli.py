@@ -9,7 +9,7 @@ def main():
     p.add_argument("csv",nargs="?")
     p.add_argument("--db",default="heureka.sqlite")
     p.add_argument("--engines",action="store_true")
-    p.add_argument("--task",choices=["symbolic","dynamics","causal"])
+    p.add_argument("--task",choices=["symbolic","dynamics","causal","multiplicity"])
     p.add_argument("--mode",choices=["auto","native","fallback"],default="fallback")
     p.add_argument("--timeout",type=float,default=60)
     a=p.parse_args()
@@ -18,6 +18,9 @@ def main():
     if a.task:
         if not a.csv: p.error("Informe JSON com dados da tarefa")
         with open(a.csv,encoding="utf-8-sig") as f: data=json.load(f)
+        if a.task=="multiplicity":
+            from .methods import multiplicity
+            print(json.dumps(multiplicity(data),ensure_ascii=False,indent=2,allow_nan=False));return
         print(json.dumps(execute(a.task,data,a.mode,a.timeout),ensure_ascii=False,indent=2,allow_nan=False));return
     if not a.csv: p.error("Informe CSV com colunas x,y")
     with open(a.csv,encoding="utf-8-sig",newline="") as f:
