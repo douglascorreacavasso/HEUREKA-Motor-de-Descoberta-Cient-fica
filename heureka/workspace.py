@@ -121,7 +121,7 @@ class Workspace:
             return self.batch(d)
         if operation is not None:
             ops={(3,'questions'):methods.questions,(7,'optimize'):methods.optimize,
-                 (10,'uncertainty'):methods.uncertainty,(11,'counterexamples'):methods.counterexamples,
+                 (10,'uncertainty'):methods.uncertainty,(10,'multiplicity'):methods.multiplicity,(11,'counterexamples'):methods.counterexamples,
                  (3,'curiosity'):frontier.curiosity,(6,'temporal'):frontier.temporal,
                  (9,'counterfactual'):frontier.counterfactual,(16,'cumulative'):frontier.cumulative,
                  (17,'literature'):frontier.literature,(17,'novelty'):frontier.novelty}
