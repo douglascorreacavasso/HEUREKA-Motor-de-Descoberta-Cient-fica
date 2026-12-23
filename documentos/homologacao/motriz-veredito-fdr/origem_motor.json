@@ -1,0 +1,22 @@
+{
+  "origin": "b7d5206a0f1d61c960220101b72b2efe4ba90fc2",
+  "motors": {
+    "motor.py": {
+      "sha256": "4f70e410fbba1e656b2078b5a301730f32ab3852e5e4ce7c71cf8309449bbad9",
+      "git": "14e43b8ded2ff5a6121226ef18771e5549a5b483"
+    },
+    "p_estat.py": {
+      "sha256": "ca96b146987af0565ebfa43290dc5ed3112543a6de500d248216dd05957b0b56",
+      "git": "62b775bc07ae8f6c42b323d2b34e5ce82078e119"
+    },
+    "p_ab.py": {
+      "sha256": "c9ae4c510fb23764d0e38a046957b92a3be06884e9775b60e8b04c279ad2c291",
+      "git": "7e99e8f8a1ba35ccb016418c9588137acd356c23"
+    },
+    "motor.json": {
+      "sha256": "0bc27ca033dc2fa9871297015e1b53b5bc31bcd40c025e3e09f81deb26ef1f50",
+      "git": "2a9cd1f20d8f83f44a1f94d23308ed087b570efd"
+    }
+  },
+  "adaptation": "motor.py only explicit relative import for isolation and line ending normalization"
+}
