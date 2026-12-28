@@ -2,7 +2,7 @@
   "id": "HEUREKA",
   "name": "HEUREKA — Motor de Descoberta Científica",
   "author": "Douglas Corrêa Cavasso",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "profile": "desktop-local",
   "entry": "launcher.py",
   "interface": "heureka/ui/index.html",
@@ -19,7 +19,7 @@
     "macOS não validado",
     "mobile não suportado"
   ],
-  "homologated_release": true,
-  "validation_scope": "CI Windows x64, Linux x64, Science e Chromium; métodos delimitados, sem certificação científica independente",
+  "homologated_release": false,
+  "validation_scope": "Candidato CAIN R24 offline; release estável anterior preservada.",
   "release_url": "https://github.com/douglascorreacavasso/HEUREKA-Motor-de-Descoberta-Cient-fica/releases/tag/v1.0.0"
 }

@@ -54,6 +54,12 @@ class Workspace:
             result=self.compute(bench,data,mode)
             payload={'schema':1,'bench':bench,'dataset_sha256':digest(data),'data':data,'mode':mode,'note':note,'status':'executado','result':result}
             key=self.save(bench,payload)
+            if bench==11 and data.get('operation')=='counterexamples' and result.get('cain',{}).get('prospective'):
+                try:
+                    from .cain_refutacao import profile_path,record
+                    record(profile_path(self.path),result)
+                except Exception:
+                    return {'id':key,**payload,'cain_memory':'not_registered'}
             return {'id':key,**payload}
         except (ValueError,RuntimeError,KeyError,TypeError) as e:
             payload={'schema':1,'bench':bench,'dataset_sha256':digest(data),'data':data,'mode':mode,'note':note,'status':'falha','result':{'error':str(e)[:1000]}}
@@ -88,7 +94,7 @@ class Workspace:
             if r['status']!='executado':break
         return {'jobs':results,'planned':len(tasks),'completed':sum(r['status']=='executado' for r in results),
                 'stopped_on_failure':any(r['status']!='executado' for r in results),'limitation':'Fila sequencial finita de métodos offline; não agente de descoberta irrestrita.'}
-    def compute(self,b,d,mode):
+    def compute(self,b,d,mode,cain_replay=None):
         operation=d.get('operation')
         if b==20 and operation=='import_exchange':return exchange.verify(d['package'])
         if b==20 and operation=='export_exchange':
@@ -119,6 +125,10 @@ class Workspace:
             return self.audit()
         if b==0 and operation=='batch':
             return self.batch(d)
+        if b==11 and operation=='counterexamples':
+            base=methods.counterexamples(d)
+            from .cain_refutacao import profile_path,explore
+            return explore(d,base,profile_path(self.path),cain_replay)
         if operation is not None:
             ops={(3,'questions'):methods.questions,(7,'optimize'):methods.optimize,
                  (10,'uncertainty'):methods.uncertainty,(11,'counterexamples'):methods.counterexamples,
@@ -152,7 +162,7 @@ class Workspace:
             previous=self.get(d['id'])
             if previous['status']!='executado' or previous['bench'] not in {1,2,3,4,5,6,7,8,9,10,11,13,14,15,16,22} or previous['mode']!='fallback':
                 raise ValueError('Reprodução automatizada limitada a execuções offline determinísticas elegíveis')
-            rerun=self.compute(previous['bench'],previous['data'],'fallback')
+            rerun=self.compute(previous['bench'],previous['data'],'fallback',previous['result'].get('cain'))
             a=dict(previous['result']);c=dict(rerun)
             a.pop('elapsed_seconds',None);c.pop('elapsed_seconds',None)
             return {'source_id':d['id'],'same_result':digest(a)==digest(c),'source_sha256':digest(a),'reproduction_sha256':digest(c),'limitation':'Reprodução interna, não independente.'}

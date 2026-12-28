@@ -59,3 +59,6 @@ Veja [R09](docs/RODADA-09.md) e o [contrato](docs/EXCHANGE.md).
 
 ### R10 — V1 operacional
 [Registro final](docs/RODADA-10.md) · [Matriz de escopo V1](docs/MATRIZ-V1.md). Atualizações: abra Atualizações, habilite a verificação ao iniciar se desejar, ou consulte manualmente. O Windows disponibiliza download verificado e snapshot local; a instalação só é executada pelo usuário após fechar HEUREKA. O canal é a release estável do repositório oficial; a ausência de SHA-256 verificável bloqueia download. O modo fonte usa `python launcher.py --check-channel`. Em caso de regressão, preserve o banco, use a release anterior e restaure somente em nova cópia (README acima). Sem assinatura digital ou validação científica externa.
+
+### V1.0.1 candidata - Refutacao CAIN R24
+[Contrato, prova e limites](docs/CAIN-R24-REFUTACAO.md).

@@ -3,6 +3,8 @@ from pathlib import Path
 import os,subprocess,sys
 ROOT=Path(__file__).resolve().parents[1]
 cmd=[sys.executable,'-m','PyInstaller','--noconfirm','--clean','--onedir','--name','HEUREKA',
+     '--add-data',str(ROOT/'heureka/cain24')+os.pathsep+'heureka/cain24',
+     '--add-data',str(ROOT/'heureka/cain_refutacao_graph.cjs')+os.pathsep+'heureka',
      '--add-data',str(ROOT/'heureka/ui')+os.pathsep+'heureka/ui',
      '--exclude-module','pysr','--exclude-module','pysindy','--exclude-module','dowhy',
      '--exclude-module','pandas','--exclude-module','scipy','--exclude-module','matplotlib',
