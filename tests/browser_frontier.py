@@ -33,7 +33,8 @@ with tempfile.TemporaryDirectory() as d,make_server(0,Path(d)/'ui.sqlite') as se
                 print(operation,r['id'][:12],r['status'])
             page.locator('#updateIndicator').click()
             expect(page.locator('#updateDialog')).to_be_visible()
-            expect(page.locator('#updateInfo')).to_contain_text('1.0.0')
+            from heureka.version import VERSION
+            expect(page.locator('#updateInfo')).to_contain_text(VERSION)
             expect(page.locator('#updateStage')).to_be_disabled()
             page.screenshot(path=str(CAP/'v1-update.png'))
             assert not errors,errors

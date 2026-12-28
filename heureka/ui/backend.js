@@ -50,7 +50,7 @@ function methodInput(op){
   if(op==='batch')return {operation:op,budget:2,confirm_execution:false,tasks:[{bench:4,data:d},{bench:3,data:{...d,operation:'questions'}}]};
 
   if(op==='uncertainty')return {operation:op,y:d.y,replicates:1000,seed:42,confidence:.95,assume_iid:false};
-  if(op==='counterexamples')return {...d,operation:op,tolerance:1};
+  if(op==='counterexamples')return {...d,operation:op,tolerance:1,cain_scope:'synthetic'};
   if(op==='optimize'){
     let train=d.x.slice(0,Math.floor(d.x.length*3/4)),lo=Math.min(...train),hi=Math.max(...train);
     return {...d,operation:op,direction:'min',candidates:Array.from({length:41},(_,i)=>lo+(hi-lo)*i/40)};

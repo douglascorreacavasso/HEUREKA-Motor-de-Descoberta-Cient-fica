@@ -9,6 +9,7 @@ def main():
     from heureka.workspace import Workspace
     p=argparse.ArgumentParser()
     p.add_argument('--self-test',action='store_true')
+    p.add_argument('--self-test-cain',action='store_true')
     p.add_argument('--native-status',action='store_true')
     p.add_argument('--native-self-test',action='store_true')
     p.add_argument('--db')
@@ -44,6 +45,14 @@ def main():
     if args.backup or args.restore_copy:
         from heureka.recovery import backup,restore_copy
         print(json.dumps(backup(db,args.backup) if args.backup else restore_copy(*args.restore_copy),ensure_ascii=False));return
+    if args.self_test_cain:
+        if not args.db or db.exists():raise SystemExit('Use um banco novo e isolado em --db')
+        import numpy as np
+        x=np.linspace(-2,2,100);xx=np.linspace(-1.91,.91,31)
+        r=Workspace(db).run(11,{'operation':'counterexamples','x':x.tolist(),'y':(2+x*.2+x*x).tolist(),'tolerance':.001,'cain_scope':'synthetic','source_id':'development-smoke','cain_prospective':{'x':xx.tolist(),'y':(2+xx*.2+xx*xx).tolist(),'independent':True,'source_id':'independent-smoke'}})
+        if r['result'].get('cain',{}).get('status')!='prospective_tolerance_met':raise SystemExit('CAIN candidate smoke failed')
+        print(json.dumps({'state':'ok','evidence_id':r['id'],'prospective':r['result']['cain']['prospective']}))
+        return
     if args.self_test:
         w=Workspace(db);r=w.run(4,{'x':list(range(20)),'y':[2+3*x for x in range(20)]})
         assert r['status']=='executado' and r['result']['rmse_test']<1e-8
